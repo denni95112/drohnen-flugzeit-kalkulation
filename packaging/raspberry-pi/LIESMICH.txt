@@ -1,0 +1,31 @@
+Drohnen Flugzeit Kalkulation für Raspberry Pi (4 oder 5, 64-Bit) und Linux-PC
+=============================================================================
+
+Beta, noch nicht für den Einsatz: bitte bei Diensten und Übungen testen. Keine Garantie, dass es
+fehlerfrei läuft oder dass die Zahlen stimmen.
+
+Erprobung, nur zum Mitlesen. Es gelten die Warnungen von DJI und die Entscheidung des Piloten.
+Kein Rot ist keine Freigabe.
+
+Einfacher geht es mit https://github.com/denni95112/drohnen-programme, mit Auswahl und Updates auf Klick.
+Es übernimmt auch, was hier von Hand eingerichtet wurde, mit allen Daten.
+
+Von Hand einrichten (Raspberry Pi OS 64-Bit, Debian 12, Ubuntu 22.04 oder neuer)
+Auf dem Raspberry Pi die Datei mit linux-arm64 im Namen, auf einem PC die mit linux-x64:
+    tar xzf flugzeit-*-linux-arm64.tar.gz
+    cd flugzeit-*-linux-arm64
+    sudo ./install.sh
+
+Danach im Browser die angezeigte Adresse öffnen, ein Passwort festlegen und unter "Einstellungen"
+die Adresse und den Key von UAV-BOS eintragen. Das Programm startet ab jetzt mit dem Rechner.
+
+Aktualisieren: zuerst die alten Dateien löschen (rm -rf flugzeit-*-linux-*), dann die neue Version laden, entpacken
+               und dort noch einmal sudo ./install.sh. Einstellungen und Daten bleiben.
+Entfernen:     sudo ./install.sh --remove
+Protokoll:     sudo journalctl -u flugzeit -n 50
+Sichern:       sudo systemctl stop flugzeit, /var/lib/flugzeit kopieren, danach sudo systemctl start flugzeit.
+               Der Ordner enthält den Key von UAV-BOS.
+Zurückspielen: zuerst sudo systemctl stop flugzeit, sonst überschreibt das laufende Programm die Sicherung.
+               Alles in /var/lib/flugzeit löschen, die Sicherung hineinkopieren, dann noch einmal sudo ./install.sh
+Anderer Port:  Urls=http://*:8080 in /etc/default/flugzeit, dann sudo systemctl restart flugzeit
+Vorführung:    ./Flugzeit --demo --urls=http://*:5081 zeigt erfundene Flüge.

@@ -1,0 +1,13 @@
+# Real flights, keys and local settings never belong in the repository
+/config.php
+/data/
+/private/
+*.sqlite
+*.sqlite-*
+*.db
+
+bin/
+obj/
+node_modules/
+/dist/
+/src/FlightTime.Server/wwwroot/

@@ -1,0 +1,24 @@
+[Unit]
+Description=Drohnen Flugzeit Kalkulation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+User=flugzeit
+Group=flugzeit
+ExecStart=/opt/flugzeit/Flugzeit --data=/var/lib/flugzeit
+# Anderer Port: Urls=http://*:8080 in /etc/default/flugzeit
+EnvironmentFile=-/etc/default/flugzeit
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/flugzeit
+
+[Install]
+WantedBy=multi-user.target
