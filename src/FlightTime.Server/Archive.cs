@@ -18,7 +18,7 @@ public sealed record Recording(long Id, string Device, string Name, string Model
 public sealed class Archive(IUavBos uavBos, LiveService live, WindService winds, SettingsStore settings, Database database, BatteryBook batteries, Clock clock, Mode mode, ILogger<Archive> log) : BackgroundService
 {
     /// <summary>Increase it when the formulas change, then all flights are calculated again.</summary>
-    private const string Version = "3";
+    private const string Version = "4";
     private const double LockFrom = 5; // points more than the careful calculation
 
     private readonly Dictionary<string, double> notBefore = []; // steady clock

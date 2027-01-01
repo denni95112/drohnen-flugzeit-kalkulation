@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.0-beta.2 (01.01.2027)
+
+### Behoben
+
+- **Anzeige bei der Landung:** Direkt am Startpunkt zieht das Programm den Rückflugbedarf der Drohne nicht mehr ab. Bisher stand bei einer Landung mit 30 % dort „Zuhause noch 19 %“. Ab 50 m Entfernung bleibt alles so vorsichtig wie vorher
+
 ## 0.3.0-beta.1 (30.12.2026)
 
 Erste Version auf GitHub, als Beta zum Erproben mit mehreren Einheiten.

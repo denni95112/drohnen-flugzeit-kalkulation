@@ -342,6 +342,25 @@ public class TrackerTests
     }
 
     [Fact]
+    public void Above_the_take_off_point_only_the_landing_counts()
+    {
+        // Landing with 30 %, and the drone still counts 9 % for the way home
+        static FlightStatus At(double distance, double height, double? need)
+        {
+            var tracker = new FlightTracker(Helpers.Known(Aircraft.ByModel("M30T")!, Helpers.WindOf(6, 90))) { Home = Vec.Zero };
+            tracker.Add(Enumerable.Range(0, 31).Select(i => new Sample(2 * i, 30, 0, new(distance, 0), height, distance) { Measured = new(Wind.Vector(9, 90), need, 15, null, null, null) }));
+            return tracker.Status(60);
+        }
+
+        var landing = At(0, 2, 9);
+        Assert.InRange(landing.Arrival!.Value, 24, 30);
+        Assert.Equal(At(0, 2, null).Arrival!.Value, landing.Arrival.Value, 6);
+        // It grows with the distance, and from 50 m on the drone is believed completely
+        Assert.InRange(At(25, 50, 15).Arrival!.Value, At(50, 50, 15).Arrival!.Value, At(0, 50, 15).Arrival!.Value);
+        foreach (var distance in new[] { 50.0, 300 }) Assert.Equal(At(distance, 50, 15).Arrival!.Value - 3, At(distance, 50, 18).Arrival!.Value, 6);
+    }
+
+    [Fact]
     public void Two_batteries_far_apart_are_a_failure()
     {
         Assert.NotEqual(FlightState.Failure, With(new(null, null, 30, 4, null, null)).State);

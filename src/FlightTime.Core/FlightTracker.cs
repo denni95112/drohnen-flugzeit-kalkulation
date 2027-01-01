@@ -61,7 +61,7 @@ public sealed record FlightStatus
     public double Burn { get; init; }
     /// <summary>Position when the crew has reacted, relative to the take-off point.</summary>
     public Vec? AheadPosition { get; init; }
-    /// <summary>Arrival as calculated, also while it is measured on the way home.</summary>
+    /// <summary>Arrival as calculated, also while it is measured on the way home. Always with all that the drone expects.</summary>
     internal double Calculated { get; init; }
     internal double AheadPercent { get; init; }
     /// <summary>Points by which the drone itself expects a more expensive way home.</summary>
@@ -317,8 +317,9 @@ public sealed class FlightTracker(TrackerOptions options)
         // The drone knows its speed and height for the way home. If it expects a dearer one, that counts, never a cheaper one
         var arrival = Value(ahead);
         var dearer = last.Measured?.HomeNeed is { } need && double.IsFinite(arrival) ? Math.Max(0, arrival - (then.Percent - need)) : 0;
-        arrival -= dearer;
-        result = result with { Arrival = arrival, Calculated = arrival, Burn = burn, Headwind = headwind, AheadPosition = then.Point, AheadPercent = then.Percent, Dearer = dearer, Conditions = conditions };
+        var calculated = arrival - dearer;
+        arrival -= Extra(ahead);
+        result = result with { Arrival = arrival, Calculated = calculated, Burn = burn, Headwind = headwind, AheadPosition = then.Point, AheadPercent = then.Percent, Dearer = dearer, Conditions = conditions };
 
         // Red ends when the way home is measured, not when it begins
         if (homeward is not null && age <= FlightSettings.DataAge && HomewardArrival(k) is { } measured)
@@ -339,12 +340,12 @@ public sealed class FlightTracker(TrackerOptions options)
 
         for (var t = 30; t <= 1800; t += 30)
         {
-            if (Value(ahead + t) - dearer >= conditions.Floor) continue;
+            if (Value(ahead + t) - Extra(ahead + t) >= conditions.Floor) continue;
             double low = t - 30, high = t;
             for (var n = 0; n < 4; n++)
             {
                 var middle = (low + high) / 2;
-                if (Value(ahead + middle) - dearer >= conditions.Floor) low = middle;
+                if (Value(ahead + middle) - Extra(ahead + middle) >= conditions.Floor) low = middle;
                 else high = middle;
             }
             var turnDistance = At(ahead + low).Distance;
@@ -359,6 +360,9 @@ public sealed class FlightTracker(TrackerOptions options)
             var there = point is { } from ? from + (speed ?? Vec.Zero) * seconds : (Vec?)null;
             return new(there, there?.Length ?? distance + (speed?.Length ?? 0) * seconds, last.Percent!.Value - burn * seconds);
         }
+
+        // Above the take-off point the drone still counts a whole way home with climbing. But it only has to land there, which is in Value
+        double Extra(double seconds) => dearer * Math.Min(1, At(seconds).Distance / FlightSettings.AtHome);
 
         double Value(double seconds)
         {
